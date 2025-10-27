@@ -1,0 +1,48 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Event {
+  id                      String            @id @default(cuid())
+  userId                  String
+  name                    String
+  budget                  Int
+  eventDate               DateTime
+  emailSubject            String
+  emailContent            String @db.Text
+  guests                  Guest[]
+  assignments             Assignment[]
+}
+
+model Guest {
+  id                      String            @id @default(cuid())
+  userId                  String?
+  event                   Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId                 String
+  name                    String
+  email                   String
+  hasViewedAssignment     Boolean           @default(false)
+  assignmentsGiven        Assignment[]      @relation("GiverRelation")
+  assignmentsReceived     Assignment[]      @relation("ReceiverRelation")
+}
+
+model Assignment {
+  id                      String            @id @default(cuid())
+  event                   Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId                 String
+  giver                   Guest             @relation("GiverRelation", fields: [giverId], references: [id], onDelete: Cascade)
+  giverId                 String
+  receiver                Guest             @relation("ReceiverRelation", fields: [receiverId], references: [id], onDelete: Cascade)
+  receiverId              String
+}
